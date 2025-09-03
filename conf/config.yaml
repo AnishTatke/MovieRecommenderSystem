@@ -1,0 +1,113 @@
+defaults:
+  - paths
+  - models
+  - _self_
+
+# Data configuration
+data:
+  raw_dir: "data/raw"
+  processed_dir: "data/processed"
+  interim_dir: "data/interim"
+  movies_file: "movies.csv"
+  ratings_file: "ratings.csv"
+  users_file: "users.csv"
+  
+  # Data processing
+  min_ratings_per_user: 5
+  min_ratings_per_movie: 10
+  test_size: 0.2
+  random_state: 42
+
+# Feature configuration
+features:
+  text_embeddings:
+    model_name: "all-MiniLM-L6-v2"
+    max_length: 512
+    batch_size: 32
+  
+  tfidf:
+    max_features: 10000
+    ngram_range: [1, 2]
+    min_df: 2
+    max_df: 0.95
+
+# Model configuration
+models:
+  collaborative_filtering:
+    als:
+      factors: 100
+      regularization: 0.01
+      iterations: 20
+      random_state: 42
+    
+    lightfm:
+      no_components: 100
+      learning_rate: 0.05
+      loss: "warp"
+      random_state: 42
+    
+    surprise:
+      algorithm: "SVD"
+      n_epochs: 20
+      lr_all: 0.005
+      reg_all: 0.02
+
+  hybrid:
+    blend_method: "weighted_average"
+    cf_weight: 0.6
+    content_weight: 0.4
+    
+    lightgbm:
+      num_leaves: 31
+      learning_rate: 0.05
+      n_estimators: 100
+      random_state: 42
+
+# Training configuration
+training:
+  batch_size: 1024
+  epochs: 100
+  early_stopping_patience: 10
+  validation_split: 0.1
+  random_state: 42
+
+# Evaluation configuration
+evaluation:
+  metrics: ["precision@k", "recall@k", "ndcg@k", "map@k"]
+  k_values: [5, 10, 20]
+  cv_folds: 5
+  random_state: 42
+
+# MLflow configuration
+mlflow:
+  tracking_uri: "file:./mlruns"
+  experiment_name: "movie_recommender"
+  model_registry_uri: "sqlite:///mlruns/mlflow.db"
+
+# API configuration
+api:
+  host: "0.0.0.0"
+  port: 8000
+  reload: true
+  workers: 1
+  log_level: "info"
+
+# Redis configuration
+redis:
+  host: "localhost"
+  port: 6379
+  db: 0
+  password: null
+
+# Database configuration
+database:
+  url: "sqlite:///data/movie_recommender.db"
+  echo: false
+  pool_size: 10
+  max_overflow: 20
+
+# Logging configuration
+logging:
+  level: "INFO"
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  file: "logs/movie_recommender.log"

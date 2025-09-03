@@ -1,0 +1,59 @@
+stages:
+  prepare_data:
+    cmd: python src/data/loaders.py --config conf/config.yaml
+    deps:
+      - src/data/loaders.py
+      - conf/config.yaml
+      - data/raw
+    outs:
+      - data/processed:
+          persist: true
+      - data/interim:
+          persist: true
+
+  extract_features:
+    cmd: python src/features/text_embeddings.py --config conf/config.yaml
+    deps:
+      - src/features/text_embeddings.py
+      - conf/config.yaml
+      - data/processed
+    outs:
+      - features/text_embeddings:
+          persist: true
+      - features/tfidf:
+          persist: true
+
+  train_cf_models:
+    cmd: python src/cf/train_als.py --config conf/config.yaml
+    deps:
+      - src/cf/train_als.py
+      - conf/config.yaml
+      - data/processed
+      - features
+    outs:
+      - models/collaborative_filtering:
+          persist: true
+
+  train_hybrid_models:
+    cmd: python src/hybrid/blend.py --config conf/config.yaml
+    deps:
+      - src/hybrid/blend.py
+      - conf/config.yaml
+      - models/collaborative_filtering
+      - features
+    outs:
+      - models/hybrid:
+          persist: true
+
+  evaluate_models:
+    cmd: python src/eval/metrics.py --config conf/config.yaml
+    deps:
+      - src/eval/metrics.py
+      - conf/config.yaml
+      - models
+      - data/processed
+    outs:
+      - mlruns:
+          persist: true
+      - reports:
+          persist: true

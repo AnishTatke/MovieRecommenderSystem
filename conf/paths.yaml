@@ -1,0 +1,20 @@
+paths:
+  base_dir: "."
+  data:
+    raw: "${paths.base_dir}/data/raw"
+    processed: "${paths.base_dir}/data/processed"
+    interim: "${paths.base_dir}/data/interim"
+  features:
+    base: "${paths.base_dir}/features"
+    text_embeddings: "${paths.features.base}/text_embeddings"
+    tfidf: "${paths.features.base}/tfidf"
+    ann_indexes: "${paths.features.base}/ann_indexes"
+  models:
+    base: "${paths.base_dir}/models"
+    collaborative_filtering: "${paths.models.base}/collaborative_filtering"
+    hybrid: "${paths.models.base}/hybrid"
+    rankers: "${paths.models.base}/rankers"
+  mlruns: "${paths.base_dir}/mlruns"
+  logs: "${paths.base_dir}/logs"
+  reports: "${paths.base_dir}/reports"
+  notebooks: "${paths.base_dir}/notebooks"
